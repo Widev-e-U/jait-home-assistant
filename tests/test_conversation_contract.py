@@ -11,10 +11,7 @@ import ast
 from pathlib import Path
 
 CONVERSATION = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "jait"
-    / "conversation.py"
+    Path(__file__).resolve().parents[1] / "custom_components" / "jait" / "conversation.py"
 )
 
 
