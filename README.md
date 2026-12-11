@@ -1,7 +1,13 @@
 # Jait for Home Assistant
 
+<img src="custom_components/jait/brand/icon.png" alt="Jait" width="96" align="right">
+
 Use Jait as a conversation agent in Home Assistant Assist, and as a service you can call from
 automations.
+
+**Quick start:** HACS → custom repository → add this repo → install **Jait** → restart → Settings →
+Devices & services → **Add integration** → **Jait** → enter URL, user, password → pick *Jait* as the
+conversation agent in your voice pipeline.
 
 Home Assistant keeps doing what it is good at — fast local intents, device control, timers — and hands
 the open-ended questions to Jait when those intents do not match. Your house does not depend on the Jait
@@ -29,15 +35,16 @@ gateway being up: if Jait is unreachable, Assist says so and normal local intent
 
 ## Installation
 
-### HACS (recommended once the repo is published)
+### HACS
 
 1. HACS → Integrations → ⋮ → **Custom repositories**.
-2. Add this repository URL, category **Integration**.
+2. Add `https://github.com/JakobWl/jait-home-assistant`, category **Integration**.
 3. Install **Jait**, then restart Home Assistant.
 
 ### Manual
 
-Copy `custom_components/jait` into your Home Assistant `config/custom_components/` directory and restart.
+Copy `custom_components/jait` into your Home Assistant `config/custom_components/` directory and
+restart.
 
 ## Configuration
 
@@ -62,6 +69,29 @@ Then open the integration's **Configure** dialog for the options:
 Now pick the agent in your pipeline: Settings → Voice assistants → your pipeline → **Conversation agent**
 → **Jait**. Keep the pipeline's **Speech-to-text** and **Text-to-speech** as they are; only the
 conversation step changes.
+
+## Wake words
+
+This integration has no wake word. Waking happens on the satellite, before any audio reaches Jait, and
+Jait's own wake word in the web app is a transcript matcher rather than an audio model, so it cannot run
+on a speaker.
+
+Satellites that speak Home Assistant's voice-satellite protocol (ESPHome devices and Linux Voice
+Assistant builds such as the ThirdReality speaker) report their own wake-word models to Home Assistant.
+Open the device page and pick one; Home Assistant sends the choice to the device:
+
+| Pick | Model | Notes |
+| --- | --- | --- |
+| `okay computer` | `okay_computer` | Already on the device, matches Jait's "Computer" phrase |
+| `hey jarvis` | `hey_jarvis` | Already on the device, matches Jait's "Jarvis" phrase |
+| `okay nabu`, `hey home assistant`, `hey mycroft`, `hey luna`, `alexa`, `choo choo homie` | built in | Any is fine; the wake word is unrelated to the agent |
+
+A literal "Hey Jait" needs an openWakeWord model pair, `hey_jait.tflite` and `hey_jait.json`, placed in
+the device's `wakewords/custom/` directory followed by a device restart. It then shows up in the same
+picker. No published `hey_jait` model exists, so it has to be trained and checked for false accepts
+first.
+
+Either way the satellite only streams audio after it wakes, so Jait normally receives just your command.
 
 ## Services
 
