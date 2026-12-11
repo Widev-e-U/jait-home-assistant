@@ -13,7 +13,6 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
-    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     TextSelector,
@@ -30,23 +29,16 @@ from .api import (
 )
 from .const import (
     CHAT_MODES,
-    CONF_MAX_SPEECH_CHARS,
     CONF_MODE,
     CONF_PASSWORD,
-    CONF_PER_DEVICE_SESSIONS,
-    CONF_SESSION_PREFIX,
     CONF_TIMEOUT,
     CONF_URL,
     CONF_USERNAME,
     CONF_VERIFY_SSL,
-    DEFAULT_MAX_SPEECH_CHARS,
     DEFAULT_MODE,
-    DEFAULT_PER_DEVICE_SESSIONS,
-    DEFAULT_SESSION_PREFIX,
     DEFAULT_TIMEOUT,
     DEFAULT_URL,
     DOMAIN,
-    MAX_SPEECH_CHARS_LIMIT,
     MAX_TIMEOUT,
     MIN_TIMEOUT,
 )
@@ -166,7 +158,7 @@ class JaitConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class JaitOptionsFlow(OptionsFlow):
-    """Tune how the conversation agent talks to Jait."""
+    """Tune how Jait answers service calls."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the options."""
@@ -194,25 +186,6 @@ class JaitOptionsFlow(OptionsFlow):
                             min=MIN_TIMEOUT, max=MAX_TIMEOUT, unit_of_measurement="s"
                         )
                     ),
-                    vol.Optional(
-                        CONF_MAX_SPEECH_CHARS,
-                        default=options.get(CONF_MAX_SPEECH_CHARS, DEFAULT_MAX_SPEECH_CHARS),
-                    ): NumberSelector(
-                        NumberSelectorConfig(
-                            min=0,
-                            max=MAX_SPEECH_CHARS_LIMIT,
-                            step=50,
-                            mode=NumberSelectorMode.BOX,
-                        )
-                    ),
-                    vol.Optional(
-                        CONF_PER_DEVICE_SESSIONS,
-                        default=options.get(CONF_PER_DEVICE_SESSIONS, DEFAULT_PER_DEVICE_SESSIONS),
-                    ): BooleanSelector(),
-                    vol.Optional(
-                        CONF_SESSION_PREFIX,
-                        default=options.get(CONF_SESSION_PREFIX, DEFAULT_SESSION_PREFIX),
-                    ): TextSelector(),
                 }
             ),
         )

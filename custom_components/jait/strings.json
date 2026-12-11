@@ -37,20 +37,14 @@
     "step": {
       "init": {
         "title": "Jait options",
-        "description": "Control how the Assist conversation agent talks to Jait.",
+        "description": "Control how Jait answers service calls.",
         "data": {
           "mode": "Chat mode",
-          "timeout": "Answer timeout",
-          "max_speech_chars": "Maximum spoken characters",
-          "per_device_sessions": "One Jait thread per satellite",
-          "session_prefix": "Thread name prefix"
+          "timeout": "Answer timeout"
         },
         "data_description": {
           "mode": "Agent lets Jait use tools, ask only answers questions, plan drafts a plan without changing anything.",
-          "timeout": "How long Assist waits for Jait before giving up.",
-          "max_speech_chars": "Long answers are shortened at a sentence boundary. Set to 0 to speak everything.",
-          "per_device_sessions": "On: each satellite keeps its own conversation. Off: all satellites share one thread.",
-          "session_prefix": "Prepended to the Jait thread names this integration creates."
+          "timeout": "How long Home Assistant waits for Jait before giving up."
         }
       }
     }

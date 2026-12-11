@@ -7,7 +7,6 @@ from dataclasses import dataclass
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -41,8 +40,6 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-PLATFORMS: list[Platform] = [Platform.CONVERSATION]
 
 SERVICE_ASK = "ask"
 SERVICE_NEW_SESSION = "new_session"
@@ -82,7 +79,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: JaitConfigEntry) -> bool
     )
     entry.runtime_data = JaitRuntimeData(client=client)
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     _async_register_services(hass)
     return True
@@ -90,7 +86,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JaitConfigEntry) -> bool
 
 async def async_unload_entry(hass: HomeAssistant, entry: JaitConfigEntry) -> bool:
     """Unload a Jait config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    return True
 
 
 async def _async_reload_entry(hass: HomeAssistant, entry: JaitConfigEntry) -> None:

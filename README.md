@@ -2,36 +2,49 @@
 
 <img src="custom_components/jait/brand/icon.png" alt="Jait" width="96" align="right">
 
-Use Jait as a conversation agent in Home Assistant Assist, and as a service you can call from
-automations.
+Everything here serves one path: **you talk to a speaker, Jait answers and controls the house.**
 
-**Quick start:** HACS → custom repository → add this repo → install **Jait** → restart → Settings →
-Devices & services → **Add integration** → **Jait** → enter URL, user, password → pick *Jait* as the
-conversation agent in your voice pipeline.
+There is **no Assist conversation agent and no voice pipeline** in this integration. Jait's live-call
+session does the listening, the thinking and the acting, and it calls Home Assistant's own services
+directly. Home Assistant stays the executor, not the router.
 
-Home Assistant keeps doing what it is good at — fast local intents, device control, timers — and hands
-the open-ended questions to Jait when those intents do not match. Your house does not depend on the Jait
-gateway being up: if Jait is unreachable, Assist says so and normal local intents keep working.
+```
+"Computer, Licht aus und Türe zu"
+   │
+   ▼
+ThirdReality speaker ── satellite client ──▶ Jait gateway ── live session (OpenAI Realtime)
+                                                  │
+                                                  └──▶ homeassistant_assist ──▶ Home Assistant
+```
 
 ## What you get
 
-- A **conversation agent** (`conversation.jait`) that you can pick per Assist pipeline, so one satellite
-  can use Jait while the rest stay fully local.
-- `jait.ask` — send a prompt, get the answer back as service response data (for announcements, TTS,
+- `jait.ask` — send a prompt and get the answer as service response data (announcements, TTS,
   notifications, template sensors).
 - `jait.new_session` — create a Jait thread and get its id.
-- **Per-satellite threads**, so the kitchen and the office do not share context (optional).
-- **Spoken-length answers**: Markdown is stripped and long answers are cut at a sentence boundary.
-- Config flow with re-authentication and options, plus redacted diagnostics.
+- A config flow with re-authentication and options, plus redacted diagnostics.
+
+## What it deliberately does not do
+
+- **No `conversation.jait` entity.** Jait is not selectable as an Assist agent, so no pipeline can route
+  to it by accident.
+- **No speech-to-text or text-to-speech entities.** Audio never passes through Home Assistant.
+- **No wake word in Home Assistant.** Waking happens on the speaker itself (openWakeWord,
+  `okay_computer`), before any audio is sent.
+
+If you want Jait inside Assist pipelines, that is a different design with real trade-offs (STT quality,
+pipeline latency, approval handling). This repo intentionally is not it.
 
 ## Requirements
 
 - Home Assistant **2024.12** or newer.
 - A reachable Jait gateway (default `http://192.168.178.60:8000`) with a user account.
-- A default provider/model configured **in Jait**. The integration does not choose a model; Jait uses
-  whatever its own settings say.
-- Jait's chat API (`POST /api/chat`) must be reachable from Home Assistant. It is an internal API and can
-  change between Jait versions; this integration targets the streaming `/api/chat` contract.
+- A default provider/model configured **in Jait** — the integration does not choose a model.
+- For voice control of the house: `HA_URL` and `HA_TOKEN` set in Jait's settings so its
+  `homeassistant_*` tools can reach your instance.
+- Jait's chat API (`POST /api/chat`) reachable from Home Assistant for the `jait.ask` service. It is an
+  internal API and can change between Jait versions; this integration targets the streaming
+  `/api/chat` contract.
 
 ## Installation
 
@@ -56,42 +69,33 @@ Settings → Devices & services → **Add integration** → **Jait**.
 | Username / Password | A Jait account. Credentials are stored in the config entry and refreshed on 401 |
 | Verify SSL | Turn off only for a self-signed certificate on your own network |
 
-Then open the integration's **Configure** dialog for the options:
+Then open the integration's **Configure** dialog:
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | Chat mode | `agent` | `agent` can use tools, `ask` only answers, `plan` drafts a plan |
-| Answer timeout | `60` s | How long Assist waits before giving up |
-| Maximum spoken characters | `900` | Long answers are shortened; `0` speaks everything |
-| One thread per satellite | on | Off shares a single Jait thread between all satellites |
-| Thread name prefix | `Home Assistant` | Prefix for the Jait thread names this integration creates |
+| Answer timeout | `60` s | How long Home Assistant waits for a service answer |
 
-Now pick the agent in your pipeline: Settings → Voice assistants → your pipeline → **Conversation agent**
-→ **Jait**. Keep the pipeline's **Speech-to-text** and **Text-to-speech** as they are; only the
-conversation step changes.
+## Voice control
 
-## Wake words
+The speaker runs the satellite client in [`satellite/`](satellite/README.md). It listens for
+**"Computer"**, opens a live call to Jait, and streams microphone audio both ways as PCM16 24 kHz. Jait's
+session already owns the Home Assistant tools:
 
-This integration has no wake word. Waking happens on the satellite, before any audio reaches Jait, and
-Jait's own wake word in the web app is a transcript matcher rather than an audio model, so it cannot run
-on a speaker.
+| Tool | Purpose |
+| --- | --- |
+| `homeassistant_assist` | Natural-language request, e.g. "Licht aus" |
+| `homeassistant_states` | Read entity states |
+| `homeassistant_services` | List available services |
+| `homeassistant_call_service` | Call a specific service with data |
 
-Satellites that speak Home Assistant's voice-satellite protocol (ESPHome devices and Linux Voice
-Assistant builds such as the ThirdReality speaker) report their own wake-word models to Home Assistant.
-Open the device page and pick one; Home Assistant sends the choice to the device:
+Set `HA_URL` and `HA_TOKEN` under Jait → Settings → API keys. Ask for a light change in a live call and
+the satellite log shows the matching `tool` line.
 
-| Pick | Model | Notes |
-| --- | --- | --- |
-| `okay computer` | `okay_computer` | Already on the device, matches Jait's "Computer" phrase |
-| `hey jarvis` | `hey_jarvis` | Already on the device, matches Jait's "Jarvis" phrase |
-| `okay nabu`, `hey home assistant`, `hey mycroft`, `hey luna`, `alexa`, `choo choo homie` | built in | Any is fine; the wake word is unrelated to the agent |
-
-A literal "Hey Jait" needs an openWakeWord model pair, `hey_jait.tflite` and `hey_jait.json`, placed in
-the device's `wakewords/custom/` directory followed by a device restart. It then shows up in the same
-picker. No published `hey_jait` model exists, so it has to be trained and checked for false accepts
-first.
-
-Either way the satellite only streams audio after it wakes, so Jait normally receives just your command.
+Wake word models on the device (`okay_computer` is the one matching "Computer") live in the satellite's
+openWakeWord set. A literal "Hey Jait" needs a custom model pair, `hey_jait.tflite` and `hey_jait.json`,
+in the device's `wakewords/custom/` directory; no published model exists, so it has to be trained and
+checked for false accepts first.
 
 ## Services
 
@@ -136,25 +140,19 @@ integration creates a fresh one and retries once.
     session_id: "{{ thread.session_id }}"
 ```
 
-## How a turn works
+## How `jait.ask` works
 
-1. The satellite detects its wake word locally and records your sentence.
-2. Home Assistant's speech-to-text turns it into text.
-3. The pipeline tries local intents first. Whatever is left reaches this integration.
-4. The integration posts to `POST /api/chat` and reads Jait's server-sent events until `done`.
-5. Markdown is stripped, the answer is shortened if needed, and returned as speech for TTS.
-
-The integration serialises turns per agent instance: if a second question arrives while Jait is still
-answering, Assist gets a short "still working" reply instead of two interleaved streams.
+1. The service posts to `POST /api/chat` and reads Jait's server-sent events until `done`.
+2. The answer is returned as response data — Home Assistant does not speak it by itself.
+3. Calls are serialised per config entry: if a second question arrives while Jait is answering, the
+   caller gets a short "still working" response instead of two interleaved streams.
 
 ## Deliberate limits
 
-- **No token streaming to TTS.** The answer is spoken once it is complete. Sentence-by-sentence speech
-  would need pipeline changes on the Home Assistant side.
-- **No approval bypass.** If Jait asks for approval before running a tool, the agent says so instead of
-  waiting forever. Use `ask` mode for voice, or enable auto-approval for the tools you trust in Jait.
-- **No device control through this integration.** Jait can only touch your home through its own tools,
-  and only if you expose them. Home Assistant's local intents remain the fast path.
+- **No streaming to TTS.** A service answer is complete when it returns. Talking to a speaker is the
+  satellite's job, and it streams audio natively.
+- **No approval bypass.** If Jait asks for approval before running a tool, the service reports
+  `needs_approval` instead of hanging.
 - **Threads are in-memory.** Restarting Home Assistant starts new Jait threads. Existing threads in Jait
   are untouched and can be reused by passing `session_id`.
 - **The password is stored in Home Assistant's config entry.** Prefer HTTPS or a trusted LAN, and use a
@@ -164,12 +162,11 @@ answering, Assist gets a short "still working" reply instead of two interleaved 
 
 | Symptom | Likely cause |
 | --- | --- |
-| "I can't reach Jait right now" | Wrong URL/port, Jait down, or a firewall between Home Assistant and the gateway |
-| "I can't log in to Jait" | Password changed; Home Assistant should prompt to re-authenticate |
-| "Jait is waiting for my approval" | The agent tried a tool that needs approval. Switch the pipeline to `ask` mode |
-| Answers are cut off | Raise **Maximum spoken characters** or set it to `0` |
+| `jait.ask` says it cannot reach Jait | Wrong URL/port, Jait down, or a firewall between Home Assistant and the gateway |
+| "Jait rejected the stored credentials" | Password changed; Home Assistant should prompt to re-authenticate |
+| Voice answer says it cannot control devices | `HA_URL`/`HA_TOKEN` missing or wrong in Jait's settings |
+| `conversation.jait` is gone | Intended. The entity was removed; use the satellite or `jait.ask` |
 | Answers take too long | Raise **Answer timeout**; agent mode with tools is slower than `ask` |
-| Nothing uses the agent | The pipeline still points at Home Assistant's built-in agent |
 
 Diagnostics redact the password and show the URL, username, and options only.
 
@@ -183,9 +180,10 @@ python3 -m venv .venv
 .venv/bin/ruff format --check .
 ```
 
-The SSE and speech helpers are pure Python and are tested without a Home Assistant install. The entity
-and config flow are exercised against a real Home Assistant instance in manual testing; CI runs
-`hassfest` and the HACS validation action.
+The SSE helpers, the API client and the satellite client are pure Python and are tested without a Home
+Assistant install — the satellite tests include a stdlib WebSocket gateway, so the live-call protocol is
+covered in CI. The config flow is exercised against a real Home Assistant instance in manual testing; CI
+runs `hassfest` and the HACS validation action.
 
 ## License
 
