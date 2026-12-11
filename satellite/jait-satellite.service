@@ -1,0 +1,23 @@
+[Unit]
+Description=Jait voice satellite
+Documentation=https://github.com/Widev-e/jait-home-assistant
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# URL, user and password live here, not in the unit.
+EnvironmentFile=/etc/jait-satellite.env
+# Pin the box's own devices after running
+#   /opt/jait-satellite/venv/bin/python /opt/jait-satellite/jait_satellite.py --list-devices
+# and add --input-device N --output-device M below.
+ExecStart=/opt/jait-satellite/venv/bin/python /opt/jait-satellite/jait_satellite.py
+Restart=always
+RestartSec=3
+# Kept deliberately loose: openWakeWord caches models outside the unit's reach
+# under a strict sandbox. Tighten once the box runs reliably.
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

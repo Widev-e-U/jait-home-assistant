@@ -94,27 +94,29 @@ The dev kit is a Buildroot image: there is no `pip` and no PortAudio by default.
    `sounddevice`, `numpy`, `openwakeword` + ONNX Runtime, `websockets`. Larger effort, but
    no image flashing.
 
-Either way the audio device names differ from a desktop — run `--list-devices` on the box and
-pin `--input-device` / `--output-device` in the unit file.
+Either way the audio device names differ from a desktop. Run `--list-devices` on the box and
+pin the two numbers as `JAIT_INPUT_DEVICE` / `JAIT_OUTPUT_DEVICE` in
+`/etc/jait-satellite.env`.
 
-Example `systemd` unit:
+On a normal Linux the rest is one command:
 
-```ini
-[Unit]
-Description=Jait voice satellite
-After=network-online.target sound.target
-
-[Service]
-Environment=JAIT_URL=http://192.168.178.60:8000
-Environment=JAIT_USER=jakob
-Environment=JAIT_PASSWORD=change-me
-ExecStart=/usr/bin/python3 /opt/jait-satellite/jait_satellite.py --input-device 1 --output-device 0
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
+```bash
+sudo ./install.sh
 ```
+
+The script installs the system packages, builds `/opt/jait-satellite/venv`, copies the
+client, writes `/etc/jait-satellite.env` (mode 600) with a placeholder password and
+installs `jait-satellite.service`. It deliberately does not start the service while the
+placeholder is still there:
+
+```bash
+sudoedit /etc/jait-satellite.env        # password, optionally the device numbers
+sudo systemctl start jait-satellite
+journalctl -fu jait-satellite           # wake word detected, session, tool calls
+```
+
+Re-running `install.sh` after copying new code over is safe; it keeps the existing
+credential file.
 
 Wake-word model: `okay_computer` is the model that listens for the word "computer". Copy
 `okay_computer.onnx` to the device and pass its path to `--wake-model` if the preinstalled
