@@ -38,7 +38,7 @@ gateway being up: if Jait is unreachable, Assist says so and normal local intent
 ### HACS
 
 1. HACS → Integrations → ⋮ → **Custom repositories**.
-2. Add `https://github.com/JakobWl/jait-home-assistant`, category **Integration**.
+2. Add `https://github.com/Widev-e-U/jait-home-assistant`, category **Integration**.
 3. Install **Jait**, then restart Home Assistant.
 
 ### Manual

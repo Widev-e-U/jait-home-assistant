@@ -3,10 +3,10 @@
   "name": "Jait",
   "codeowners": ["@JakobWl"],
   "config_flow": true,
-  "documentation": "https://github.com/JakobWl/jait-home-assistant",
+  "documentation": "https://github.com/Widev-e-U/jait-home-assistant",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/JakobWl/jait-home-assistant/issues",
+  "issue_tracker": "https://github.com/Widev-e-U/jait-home-assistant/issues",
   "requirements": [],
   "version": "0.1.0"
 }
