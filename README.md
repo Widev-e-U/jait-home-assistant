@@ -1,7 +1,7 @@
 # Jait for Home Assistant
 
-Use [Jait](https://github.com/JakobWl/jait) as a conversation agent in Home Assistant Assist, and as a
-service you can call from automations.
+Use Jait as a conversation agent in Home Assistant Assist, and as a service you can call from
+automations.
 
 Home Assistant keeps doing what it is good at — fast local intents, device control, timers — and hands
 the open-ended questions to Jait when those intents do not match. Your house does not depend on the Jait
