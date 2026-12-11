@@ -19,6 +19,21 @@ mic ─▶ wake word ─▶ WS /ws/voice-assistant ─▶ Jait live session ─�
   (`sounddevice` needs the PortAudio system library, `openwakeword` runs on ONNX Runtime)
 * A reachable Jait gateway and a user account with a configured OpenAI key
 
+## Find the box on the network
+
+A speaker that has never been on your network announces nothing, so plug it in first,
+give it a minute, then look for it:
+
+```bash
+pip install zeroconf               # only used for the mDNS pass
+python3 satellite/discover.py      # mDNS plus a TCP sweep of this host's /24
+```
+
+The script prints mDNS service records and every host that answers on
+22/80/443/6053/3232/8080, with the HTTP title of port 80 as a hint. An ESPHome
+satellite appears as `*._esphomelib._tcp`; the Buildroot dev kit shows an open SSH
+port instead. Use `--subnet 192.168.x.0/24` when the speaker lives somewhere else.
+
 ## Run it
 
 ```bash
