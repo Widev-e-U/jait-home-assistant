@@ -58,7 +58,7 @@ async def _async_validate(hass, data: dict[str, Any]) -> None:
     """Log in to Jait to prove the URL and credentials work."""
     client = JaitClient(
         async_get_clientsession(hass),
-        url=data[CONF_URL],
+        base_url=data[CONF_URL],
         username=data[CONF_USERNAME],
         password=data[CONF_PASSWORD],
         verify_ssl=data.get(CONF_VERIFY_SSL, True),
