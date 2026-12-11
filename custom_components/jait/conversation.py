@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import logging
 
+from homeassistant.components import conversation
 from homeassistant.components.conversation import (
     ConversationEntity,
     ConversationEntityFeature,
     ConversationInput,
     ConversationResult,
 )
+from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import intent
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -65,9 +67,19 @@ class JaitConversationEntity(ConversationEntity):
         self._attr_unique_id = f"{entry.entry_id}_conversation"
 
     @property
-    def supported_languages(self) -> list[str] | None:
-        """Jait itself is language agnostic."""
-        return None
+    def supported_languages(self) -> list[str] | str:
+        """Jait itself is language agnostic, so accept anything Assist sends."""
+        return MATCH_ALL
+
+    async def async_added_to_hass(self) -> None:
+        """Make this entity selectable as a conversation agent."""
+        await super().async_added_to_hass()
+        conversation.async_set_agent(self.hass, self._entry, self)
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop advertising the agent once the entry is unloaded."""
+        conversation.async_unset_agent(self.hass, self._entry)
+        await super().async_will_remove_from_hass()
 
     @property
     def _mode(self) -> str:
