@@ -127,3 +127,30 @@ openWakeWord set does not include it.
 Echo from the speaker into the microphone makes the Realtime model interrupt itself. The
 client therefore stops sending microphone audio while Jait is speaking unless you pass
 `--barge-in`. Enable it only on hardware with real acoustic echo cancellation.
+
+## Serial console
+
+The debug board that ships with the box is a USB-to-UART bridge: one end into the PC, three
+or four wires to the box's console header (GND, TX, RX, sometimes 3.3 V — leave the power
+wire alone if the box has its own supply). It gives a text console, which is how the device
+gets identified before it has any network, and later a root shell to install into.
+
+On Windows, `serial-capture.ps1` does the fiddly part:
+
+```powershell
+.\serial-capture.ps1                       # lists the COM ports
+.\serial-capture.ps1 -Port COM5 -Seconds 40
+```
+
+Start it, then power the box on or press reset, so the capture begins before the first line.
+The boot log answers the questions that decide the rest:
+
+- `U-Boot` and a kernel banner, then a `buildroot login:` prompt → Linux, the satellite client
+  runs here, log in as `root`.
+- `ESP-ROM` / `ESP-IDF` output → an ESP32 device, which cannot run a Python client; it would
+  need ESPHome instead and speaks a different protocol.
+- Nothing at all → check that the box has power, that TX and RX are crossed, and retry with
+  `-Baud 1500000`, which Amlogic consoles sometimes use.
+
+Keep the capture: the kernel line names the SoC, and the last lines before the login prompt
+name the services that already start on boot.
