@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Jait",
+        "description": "Enter the URL of your Jait gateway and the credentials of the Jait user Home Assistant should use.",
+        "data": {
+          "url": "Gateway URL",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "For example http://192.168.178.60:8000. Use https:// when Jait is behind a TLS proxy.",
+          "verify_ssl": "Turn this off only for a self-signed certificate on your own network."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate with Jait",
+        "description": "Jait rejected the stored password for {username} at {url}. Enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Jait rejected the username or password.",
+      "cannot_connect": "Could not reach the Jait gateway. Check the URL and that the gateway is running.",
+      "unknown": "Unexpected error while talking to Jait."
+    },
+    "abort": {
+      "already_configured": "This Jait gateway is already configured.",
+      "reauth_successful": "The Jait credentials were updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Jait options",
+        "description": "Control how the Assist conversation agent talks to Jait.",
+        "data": {
+          "mode": "Chat mode",
+          "timeout": "Answer timeout",
+          "max_speech_chars": "Maximum spoken characters",
+          "per_device_sessions": "One Jait thread per satellite",
+          "session_prefix": "Thread name prefix"
+        },
+        "data_description": {
+          "mode": "Agent lets Jait use tools, ask only answers questions, plan drafts a plan without changing anything.",
+          "timeout": "How long Assist waits for Jait before giving up.",
+          "max_speech_chars": "Long answers are shortened at a sentence boundary. Set to 0 to speak everything.",
+          "per_device_sessions": "On: each satellite keeps its own conversation. Off: all satellites share one thread.",
+          "session_prefix": "Prepended to the Jait thread names this integration creates."
+        }
+      }
+    }
+  },
+  "selector": {
+    "chat_mode": {
+      "options": {
+        "agent": "Agent - can use tools",
+        "ask": "Ask - answer only",
+        "plan": "Plan - draft a plan"
+      }
+    }
+  },
+  "services": {
+    "ask": {
+      "name": "Ask Jait",
+      "description": "Send a message to a Jait thread and return the answer as service response data."
+    },
+    "new_session": {
+      "name": "New Jait session",
+      "description": "Create a Jait thread and return its session id."
+    }
+  }
+}

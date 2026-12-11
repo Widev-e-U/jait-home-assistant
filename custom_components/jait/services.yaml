@@ -1,0 +1,46 @@
+ask:
+  name: Ask Jait
+  description: Send a message to a Jait thread and return the answer as service response data.
+  fields:
+    message:
+      name: Message
+      description: What you want to ask Jait.
+      required: true
+      example: Summarise my open todos
+      selector:
+        text:
+          multiline: true
+    session_id:
+      name: Session ID
+      description: Existing Jait thread to continue. A new thread is created when omitted.
+      selector:
+        text:
+    mode:
+      name: Mode
+      description: Jait chat mode. Agent may run tools, ask only answers, plan drafts a plan.
+      selector:
+        select:
+          options:
+            - agent
+            - ask
+            - plan
+    timeout:
+      name: Timeout
+      description: How long to wait for Jait, in seconds.
+      selector:
+        number:
+          min: 5
+          max: 300
+          unit_of_measurement: seconds
+          mode: box
+
+new_session:
+  name: New Jait session
+  description: Create a Jait thread and return its session id.
+  fields:
+    name:
+      name: Name
+      description: Display name for the new thread.
+      example: Home Assistant automation
+      selector:
+        text:
